@@ -14,8 +14,8 @@
 The PyPI distribution package is named `googletrans-curl`, but the Python import namespace remains **`googletrans`**:
 
 ```bash
-# Uninstall old package if present
-pip uninstall googletrans
+# Uninstall old package FIRST if present
+pip uninstall -y googletrans
 
 # Install drop-in replacement
 pip install googletrans-curl
@@ -110,6 +110,19 @@ pip install googletrans-curl
 ```
 
 Requirements: Python 3.8 or newer.
+
+### Troubleshooting: `ImportError: cannot import name 'Translator' from 'googletrans' (unknown location)`
+
+Because `googletrans` and `googletrans-curl` share the same `googletrans` package directory in `site-packages`, uninstalling `googletrans` *after* installing `googletrans-curl` (or a leftover `site-packages/googletrans/__pycache__` folder) can leave an empty namespace package without `__init__.py`.
+
+To fix it, uninstall both packages cleanly and reinstall `googletrans-curl`:
+
+```bash
+python -m pip uninstall -y googletrans googletrans-curl
+python -m pip install --force-reinstall googletrans-curl
+```
+
+If the error persists, check `python -c "import googletrans; print(googletrans.__path__)"` and delete any leftover `googletrans` directory at that path before reinstalling.
 
 ---
 
@@ -317,10 +330,20 @@ translate -c "안녕하세요."
 ## Unofficial API Disclaimer
 
 > [!WARNING]
-> This library uses Google Translate's unofficial web endpoints (`translate.google.com`).
+> This library uses Google Translate's unofficial web endpoints (`translate.google.com` / `translate.googleapis.com`).
 > - While `curl-cffi` impersonation drastically reduces 429 blocks, Google may modify web endpoints at any time.
-> - Maximum character limit per single request is approximately 15,000 characters.
+> - Maximum character limit per single request is approximately **5,000 characters** (Google lowered the earlier 15k limit).
 > - For mission-critical production environments requiring guaranteed SLAs, please use [Google Cloud Translation API](https://cloud.google.com/translate/docs).
+
+---
+
+## Project Documentation & Architecture
+
+- [Roadmap](ROADMAP.md) — Upcoming milestones (`4.1.2`, `4.2.0`, `4.2.1`, `4.3.0`)
+- [Changelog](CHANGELOG.md) — Release history and detailed changes
+- [Upstream Lineage & Sync Status](UPSTREAM.md) — Tracking relationship with `ssut/py-googletrans`
+- [Ecosystem Research](docs/research/README.md) — Audits of upstream forks, branches, issues/PRs, and PyPI implementations
+- [Architecture Decision Records (ADRs)](docs/adr/README.md) — Design decisions and proposed enhancements
 
 ---
 
