@@ -6,13 +6,15 @@ You can translate text using this module.
 
 import asyncio
 import logging
+import os
 import random
 import re
+import ssl
 import threading
 import typing
 
 import httpx
-from httpx import ConnectTimeout, Response, Timeout
+from httpx import ConnectTimeout, Timeout
 from httpx._types import ProxyTypes
 
 from googletrans import urls, utils
@@ -51,6 +53,17 @@ def _normalize_lang(code: str) -> str:
     if base in LANGUAGES:
         return base
     return code
+
+
+def _resolve_httpx_verify(
+    verify: typing.Union[bool, str, ssl.SSLContext],
+) -> typing.Union[bool, ssl.SSLContext]:
+    """Convert string CA bundle paths into an SSLContext for httpx>=0.28 compatibility."""
+    if isinstance(verify, str):
+        if os.path.isdir(verify):
+            return ssl.create_default_context(capath=verify)
+        return ssl.create_default_context(cafile=verify)
+    return verify
 
 
 try:
@@ -97,6 +110,12 @@ class Translator:
     :type ipv4: boolean, default False
     :param ip_resolve: IP resolution strategy ('v4', 'v6', 'any', or integer 0, 1, 2).
     :type ip_resolve: str or int, optional
+    :param verify: SSL certificate verification toggle (`True`/`False`) or path to a CA bundle
+                   file or directory. Defaults to `True`.
+    :type verify: bool or str, default True
+    :param follow_redirects: if `True`, follow HTTP redirects automatically across both
+                             transports. Defaults to `True`.
+    :type follow_redirects: bool, default True
     """
 
     def __init__(
@@ -114,6 +133,8 @@ class Translator:
         curl_options: typing.Optional[typing.Dict[typing.Any, typing.Any]] = None,
         ipv4: bool = False,
         ip_resolve: typing.Optional[typing.Union[int, str]] = None,
+        verify: typing.Union[bool, str] = True,
+        follow_redirects: bool = True,
     ):
         if proxies is not None and proxy is None:
             proxy = proxies
@@ -139,6 +160,8 @@ class Translator:
         self.impersonate = impersonate
         self.ipv4 = ipv4
         self.ip_resolve = ip_resolve
+        self.verify = verify
+        self.follow_redirects = follow_redirects
 
         resolved_curl_options: typing.Dict[typing.Any, typing.Any] = {}
         if curl_options:
@@ -194,6 +217,8 @@ class Translator:
                     "User-Agent": user_agent,
                 },
                 "curl_options": resolved_curl_options,
+                "verify": verify,
+                "allow_redirects": follow_redirects,
             }
             if timeout_sec is not None:
                 session_kwargs["timeout"] = timeout_sec
@@ -212,6 +237,8 @@ class Translator:
             self.client = httpx.AsyncClient(
                 http2=http2,
                 proxy=proxy,
+                verify=_resolve_httpx_verify(verify),
+                follow_redirects=follow_redirects,
                 headers={
                     "User-Agent": user_agent,
                 },
@@ -682,6 +709,8 @@ class Translator:
             curl_options=self.curl_options,
             ipv4=self.ipv4,
             ip_resolve=self.ip_resolve,
+            verify=self.verify,
+            follow_redirects=self.follow_redirects,
         ) as sync_trans:
             return sync_trans.translate(text, dest=dest, src=src, **kwargs)
 
@@ -700,6 +729,8 @@ class Translator:
             curl_options=self.curl_options,
             ipv4=self.ipv4,
             ip_resolve=self.ip_resolve,
+            verify=self.verify,
+            follow_redirects=self.follow_redirects,
         ) as sync_trans:
             return sync_trans.detect(text, **kwargs)
 
@@ -722,6 +753,8 @@ class SyncTranslator:
         curl_options: typing.Optional[typing.Dict[typing.Any, typing.Any]] = None,
         ipv4: bool = False,
         ip_resolve: typing.Optional[typing.Union[int, str]] = None,
+        verify: typing.Union[bool, str] = True,
+        follow_redirects: bool = True,
     ):
         if proxies is not None and proxy is None:
             proxy = proxies
@@ -744,6 +777,8 @@ class SyncTranslator:
                 curl_options=curl_options,
                 ipv4=ipv4,
                 ip_resolve=ip_resolve,
+                verify=verify,
+                follow_redirects=follow_redirects,
             )
 
         future = asyncio.run_coroutine_threadsafe(_init_client(), self._loop)
@@ -784,6 +819,14 @@ class SyncTranslator:
     @property
     def ip_resolve(self) -> typing.Optional[typing.Union[int, str]]:
         return self._async_translator.ip_resolve
+
+    @property
+    def verify(self) -> typing.Union[bool, str]:
+        return self._async_translator.verify
+
+    @property
+    def follow_redirects(self) -> bool:
+        return self._async_translator.follow_redirects
 
     def _run_coroutine(self, coro: typing.Coroutine) -> typing.Any:
         future = asyncio.run_coroutine_threadsafe(coro, self._loop)

@@ -1,8 +1,11 @@
 from typing import Any, Callable
+from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 
 from googletrans import gtoken
+from googletrans.constants import TranslationError
 
 
 @pytest.mark.asyncio
@@ -65,3 +68,20 @@ def test_map_lazy_return(acquirer: gtoken.TokenAcquirer) -> None:
 
     assert callable(func)
     assert func() == value
+
+
+@pytest.mark.asyncio
+async def test_acquire_token_missing_tkk_raises_descriptive_error() -> None:
+    class MockResponse:
+        status_code = 200
+        text = "<html>no token here</html>"
+
+    async with httpx.AsyncClient() as client:
+        client.get = AsyncMock(return_value=MockResponse())
+        acquirer = gtoken.TokenAcquirer(client=client)
+        with pytest.raises(TranslationError) as exc_info:
+            await acquirer.do("test")
+
+    assert exc_info.value.status_code == 200
+    assert "Failed to extract TKK token" in str(exc_info.value)
+    assert "translate.googleapis.com" in str(exc_info.value)

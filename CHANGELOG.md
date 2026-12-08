@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.1.2] - 2026-12-08
+
+### Added
+- **SSL Verification & Redirect Options (`verify`, `follow_redirects`)**: Added unified `verify: bool | str = True` and `follow_redirects: bool = True` parameters and properties to `Translator` and `SyncTranslator` across both transports (converting string CA bundle paths to `ssl.SSLContext` for `httpx>=0.28` compatibility and mapping `follow_redirects` to `allow_redirects` for `curl_cffi`).
+- **CLI `stdin` / Unix Pipe Support**: Updated `translate` CLI (`googletrans.cli`) to accept `translate -` or piped `stdin` input (e.g. `echo "Hello" | translate -d ko`).
+- **Version Consistency Unit Test**: Added deterministic offline test verifying `googletrans.__version__` matches `pyproject.toml` (prevents upstream PR #449 drift).
+
+### Changed
+- **Descriptive Missing-TKK Diagnostics**: Updated `TokenAcquirer._update()` in `googletrans/gtoken.py` to raise a descriptive `TranslationError` when `tkk` cannot be extracted from `translate.google.com` webapp pages (suggesting default `service_urls=['translate.googleapis.com']`).
+- **Packaging & Dependency Hygiene**: Regenerated universal Python `>=3.8` `requirements.txt` via `uv pip compile`, fixing the `h11==0.16.0` vs `httpcore==1.0.7` conflict (upstream PR #454) and stale `py-googletrans` header comments while preserving Python 3.8–3.9 compatibility (`idna==3.10`, `h2==4.1.0`).
+- **Documentation & Roadmap Alignment**:
+  - Updated `docs/index.rst` character limit from ~15k to ~5,000 characters (upstream Issue #441), fixed repository links and `literalinclude` line ranges, and added migration troubleshooting, transport/network options, and CLI piping examples.
+  - Modernized `CONTRIBUTING.md` for `kreier/googletrans-curl` (`uv`, `pytest`, `ruff`, `main`, GitHub Actions CI).
+  - Realigned `ROADMAP.md` (`4.2.0` as the January 2027 Stable Milestone Release after a 1-month soak of `4.1.2`; deferred multi-endpoint resiliency and `googletrans/transport/` refactoring to `4.3.0`).
+
+### Fixed
+- **Offline Determinism in `tests/test_gtoken.py`**: Mocked `acquirer` HTTP requests in `tests/conftest.py` so token tests run deterministically offline.
+- **Linter Cleanliness**: Resolved `ruff` lint warnings in `googletrans/cli.py`, `googletrans/client.py`, and `googletrans/constants.py`.
+
+### Removed
+- **Tracked Sphinx Build Artifacts (`docs/_build/`)**: Removed prebuilt HTML/doctree artifacts from the repository (eliminating vendored `jquery-3.5.1.js` CVE-2015-9251 from upstream PR #452; `docs/_build/` remains ignored in `.gitignore`).
+- **Legacy Travis CI Config**: Removed obsolete `.travis.yml` (replaced by GitHub Actions).
+
+---
+
 ## [4.1.1] - 2026-11-03
 
 ### Added

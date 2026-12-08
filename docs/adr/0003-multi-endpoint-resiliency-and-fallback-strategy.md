@@ -1,6 +1,6 @@
 # ADR 0003: Multi-Endpoint Resiliency, Retry, and Auto-Chunking Strategy
 
-- **Status:** Proposed (target evaluation: `4.2.0`)
+- **Status:** Proposed (target evaluation: `4.3.0`)
 - **Date:** 2026-11-25
 - **Research Basis:** [forks-analysis.md](../research/forks-analysis.md), [branches-analysis.md](../research/branches-analysis.md), [pypi-implementations.md](../research/pypi-implementations.md)
 
@@ -17,7 +17,7 @@ Our audit of upstream branches (`feature/rpc`), 126 modified forks, 37 `googletr
 
 ## Proposed Decision
 
-Introduce three **strictly opt-in / backward-compatible** resiliency layers in `4.2.0`:
+Introduce three **strictly opt-in / backward-compatible** resiliency layers in `4.3.0`:
 
 1. **Pluggable Endpoint Strategy (`endpoint` parameter on `Translator` / `SyncTranslator`):**
    - `endpoint="single"` *(default — preserves 100% existing behavior and response schema)*: `translate.googleapis.com/translate_a/single?client=gtx`.
@@ -25,7 +25,7 @@ Introduce three **strictly opt-in / backward-compatible** resiliency layers in `
    - `endpoint="clients5"`: Lightweight `clients5.google.com/translate_a/t?client=at` for minimal-latency text translation.
    - `endpoint="auto"` *(or `fallback_endpoints=[...]`)*: Try `single` first, automatically falling back to `clients5` / `rpc` on HTTP 429/403/5xx.
 2. **Configurable Retry with Exponential Backoff (`max_retries`, `retry_backoff`):**
-   - Default `max_retries=0` (or conservative `2` after benchmarking—to be decided during `4.2.0` design so deterministic unit tests and latency expectations remain predictable).
+   - Default `max_retries=0` (or conservative `2` after benchmarking—to be decided during `4.3.0` design so deterministic unit tests and latency expectations remain predictable).
    - Retry only idempotent transient failures (`HTTP 429`, `502`, `503`, `504`, `ConnectTimeout`).
 3. **Optional Smart Auto-Chunking (`auto_chunk: bool = False`, `max_chunk_size: int = 4500`):**
    - When enabled and `len(text) > max_chunk_size`, split text cleanly on paragraph (`\n\n`), newline (`\n`), sentence (`. `, `? `, `! `, CJK `。！？`), and finally word boundaries without adding external dependencies (no `nltk`).

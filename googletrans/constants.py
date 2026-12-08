@@ -1,3 +1,5 @@
+from typing import Any, Dict, Optional
+
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
 DEFAULT_CLIENT_SERVICE_URLS = ("translate.googleapis.com",)
@@ -203,8 +205,6 @@ DEFAULT_SERVICE_URLS = (
     "translate.google.vu",
     "translate.google.ws",
 )
-
-from typing import Any, Dict, Optional
 
 
 class TranslationError(Exception):

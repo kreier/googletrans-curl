@@ -249,6 +249,20 @@ translator = Translator(curl_options={CurlOpt.IPRESOLVE: 1})
 
 Supported `ip_resolve` values: `"v4"` (or `1`), `"v6"` (or `2`), `"any"` (or `0`).
 
+### SSL Verification & Redirects
+
+Both `curl` and `httpx` transports support unified `verify` and `follow_redirects` options on `Translator` and `SyncTranslator`:
+
+```python
+from googletrans import Translator
+
+# Custom CA bundle or corporate proxy certificate, and disable redirects if needed
+translator = Translator(
+    verify="/path/to/ca-bundle.crt",  # True (default), False, or CA bundle path
+    follow_redirects=True,            # True (default) or False
+)
+```
+
 ---
 
 ## Advanced Usage
@@ -321,6 +335,10 @@ translate "Hello world" -d ko
 # Force IPv4 resolution (prevents 30s DNS timeout on broken IPv6 networks)
 translate "Hello world" -d ko -4
 
+# Pipe input via stdin (explicit '-' or piped directly)
+echo "Hello world" | translate -d ko
+translate - -d ko < input.txt
+
 # Detect language
 translate -c "안녕하세요."
 ```
@@ -339,7 +357,7 @@ translate -c "안녕하세요."
 
 ## Project Documentation & Architecture
 
-- [Roadmap](ROADMAP.md) — Upcoming milestones (`4.1.2`, `4.2.0`, `4.2.1`, `4.3.0`)
+- [Roadmap](ROADMAP.md) — Upcoming milestones (`4.1.2`, `4.2.0` Stable, `4.3.0`)
 - [Changelog](CHANGELOG.md) — Release history and detailed changes
 - [Upstream Lineage & Sync Status](UPSTREAM.md) — Tracking relationship with `ssut/py-googletrans`
 - [Ecosystem Research](docs/research/README.md) — Audits of upstream forks, branches, issues/PRs, and PyPI implementations

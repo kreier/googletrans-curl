@@ -9,7 +9,7 @@ __all__ = (
     "RateLimitError",
     "CurlOpt",
 )
-__version__ = "4.1.1"
+__version__ = "4.1.2"
 
 
 from googletrans.client import SyncTranslator, Translator

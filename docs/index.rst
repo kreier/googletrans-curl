@@ -33,7 +33,7 @@ Features
 Note on library usage
 ~~~~~~~~~~~~~~~~~~~~~
 
-- The maximum character limit on a single text is ~15k characters.
+- The maximum character limit on a single text is ~5,000 characters.
 - Due to limitations of the web version of google translate, this API does not guarantee that the library would work properly at all times.
 - If you want to use a stable API with guaranteed SLAs, consider using `Google Cloud Translation API <https://cloud.google.com/translate/docs>`__.
 
@@ -48,6 +48,13 @@ Install the drop-in replacement from PyPI:
    $ pip install googletrans-curl
 
 Existing code continues using the same import namespace: ``googletrans``.
+
+If you previously had ``googletrans`` installed and hit ``ImportError: cannot import name 'Translator' from 'googletrans' (unknown location)``, uninstall both packages cleanly and reinstall ``googletrans-curl``:
+
+.. sourcecode:: bash
+
+   $ python -m pip uninstall -y googletrans googletrans-curl
+   $ python -m pip install --force-reinstall googletrans-curl
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Drop-in Replacement for Legacy Synchronous Code (v3.x Migration)
@@ -148,6 +155,37 @@ Detect the language of text with confidence scores:
    detected = translator.detect('이 문장은 한글로 쓰여졌습니다.')
    print(detected.lang, detected.confidence)
 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Transport & Network Configuration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Customize the HTTP transport, browser TLS impersonation, IPv4 resolution, SSL verification, and redirect handling:
+
+.. code-block:: python
+
+   from googletrans import Translator
+
+   translator = Translator(
+       transport="curl",       # "auto" (default), "curl", or "httpx"
+       impersonate="chrome",   # Browser fingerprint for curl-cffi
+       ipv4=True,              # Force IPv4 DNS resolution (avoids broken IPv6 timeouts)
+       verify=True,            # True, False, or path to CA bundle
+       follow_redirects=True,  # Follow HTTP 3xx redirects across both transports
+   )
+
+~~~~~~~~~~~~~~~~~
+Command-Line Tool
+~~~~~~~~~~~~~~~~~
+
+``googletrans-curl`` includes the ``translate`` CLI supporting direct arguments, ``-4``/``--ipv4``, and ``stdin`` piping:
+
+.. sourcecode:: bash
+
+   $ translate "Hello world" -d ko
+   $ translate "Hello world" -d ko -4
+   $ echo "Hello world" | translate -d ko
+   $ translate - -d ko < input.txt
+
 ---------
 API Guide
 ---------
@@ -197,7 +235,7 @@ googletrans.LANGUAGES
 
 .. literalinclude:: ../googletrans/constants.py
    :language: python
-   :lines: 70-182
+   :lines: 234-489
    :linenos:
 
 ================================
@@ -206,6 +244,6 @@ googletrans.DEFAULT_SERVICE_URLS
 
 .. hint::
 
-   `DEFAULT_SERVICE_URLS <https://github.com/ssut/py-googletrans/blob/master/googletrans/constants.py#L3:1>`_ is the list of current available Google Translation service urls.
+   `DEFAULT_SERVICE_URLS <https://github.com/kreier/googletrans-curl/blob/main/googletrans/constants.py#L7-L205>`_ is the list of current available Google Translation service urls.
    
    For using these service urls, please check `Customize service URL`_.

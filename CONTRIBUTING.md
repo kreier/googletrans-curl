@@ -1,77 +1,58 @@
-# Contributing to this library are always welcome and highly encouraged :)
+# Contributing to `googletrans-curl`
 
-This is a guide for you to get some ideas~
+Contributions, bug reports, and pull requests are welcome! Please read [AGENTS.md](AGENTS.md) for core project principles, [ROADMAP.md](ROADMAP.md) for current milestone priorities, and [CHANGELOG.md](CHANGELOG.md) for recent changes before submitting changes.
 
-## Dependencies
+---
 
-To make sure that the following instructions work, please install the following dependencies
-on you machine:
+## Development Setup
 
-- coveralls==1.1
+Clone the repository and set up the virtual environment using [`uv`](https://docs.astral.sh/uv/):
 
-## Installation
+```bash
+git clone https://github.com/kreier/googletrans-curl.git
+cd googletrans-curl
+uv sync --all-extras --all-groups
+```
 
-To get the source of `py-googletrans`, clone the git repository via:
+---
 
-````
-$ git clone https://github.com/ssut/py-googletrans
-````
-This will clone the complete source to your local machine.
+## Running Tests & Linting
+
+Deterministic unit tests run completely offline without contacting Google Translate endpoints:
+
+```bash
+# Run deterministic offline unit tests
+uv run pytest -m "not live"
+
+# Run live integration tests against Google Translate (requires internet)
+uv run pytest -m live
+
+# Run linter
+uv run ruff check googletrans
+
+# Build wheel and sdist locally
+uv build
+```
+
+---
 
 ## Issue Reporting
 
-Feel free to report any issues that you come up with!
-Please follow the steps before reporting. We love keeping everything in a good manner :p
+Before opening a new issue:
 
-### Step 1: Checking Previous Issues
+1. Search [existing issues](https://github.com/kreier/googletrans-curl/issues) and check [UPSTREAM.md](UPSTREAM.md) / [docs/research/](docs/research/README.md) to see if the behavior is already tracked.
+2. Include your Python version, `googletrans-curl` version (`python -c "import googletrans; print(googletrans.__version__)"`), transport used (`curl` or `httpx`), and a minimal reproduction snippet.
 
-There may be a lot of different issues related to different aspects.  
-Here we list 12 main types:  
+---
 
-* [bug](https://github.com/ssut/py-googletrans/labels/bug)
-* [compromised](https://github.com/ssut/py-googletrans/labels/compromised)
-* [dependencies](https://github.com/ssut/py-googletrans/labels/dependencies)
-* [duplicate](https://github.com/ssut/py-googletrans/labels/duplicate)
-* [enhancement](https://github.com/ssut/py-googletrans/labels/enhancement)
-* [help wanted](https://github.com/ssut/py-googletrans/labels/help%20wanted)
-* [in progress](https://github.com/ssut/py-googletrans/labels/help%20wanted)
-* [invalid](https://github.com/ssut/py-googletrans/labels/invalid)  
+## Submitting a Pull Request
 
-Please see [About labels](https://docs.github.com/en/github/managing-your-work-on-github/about-labels) for more information.  
-
-Note there is no labels for closed issues but still remember to have a look!  
-
-### Step 2: Formatting Your Comment
-
-Please see the [Issue Template](ISSUE_TEMPLATE.md).
-
-## Pull Request Submitting
-
-> Inspired by [angular-translate](https://github.com/angular-translate/angular-translate/blob/master/CONTRIBUTING.md).  
-- Check out a new branch based on <code>master</code> and name it to what you intend to do:
-  - Example:
-    ````
-    $ git checkout -b BRANCH_NAME origin/master
-    ````
-    If you get an error, you may need to fetch master first by using
-    ````
-    $ git remote update && git fetch
-    ````
-  - Use one branch per fix/feature
-- Make your changes
-  - Make sure to provide a spec for unit tests.
-  - Run the tests ``pytest``.
-  - Add a test for your feature or bug fix.
-  - When all tests pass, everything's fine. If your changes are not 100% covered, go back and 
-    run the tests ``pytest`` again
-- Commit your changes
-  - Please provide a git message that explains what you've done.
-  - Please make sure your commits follow the [conventions](https://www.conventionalcommits.org/en/v1.0.0/)
-  - Commit to the forked repository.
-- Make a pull request
-  - Make sure you send the PR to the <code>master</code> branch.
-  - Link the bug issue if there is one.
-  - Travis CI is watching you!
-
-If you follow these instructions, your PR will land pretty safely in the main repo!  
-  
+1. Branch from `main`:
+   ```bash
+   git checkout -b fix/short-description origin/main
+   ```
+2. Keep changes small, incremental, and backward-compatible with the `googletrans` public import namespace (`from googletrans import Translator`, `SyncTranslator`).
+3. Add or update deterministic offline unit tests in `tests/` (never require live network calls in default unit tests; mark live tests with `@pytest.mark.live`).
+4. Ensure all offline tests and `ruff check googletrans` pass cleanly.
+5. Update `CHANGELOG.md` (and `ROADMAP.md` if applicable) for user-visible changes.
+6. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in commit messages and open a pull request targeting `main`. GitHub Actions CI automatically tests across supported Python versions.

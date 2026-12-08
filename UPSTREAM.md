@@ -18,8 +18,8 @@
 
 - **Upstream `main` HEAD:** Still at `db0567f89d3201b787074cc1c53418763d5e6bcc` (no new commits merged to `main` since April 25, 2025; only two automated Dependabot branches pushed in May/August 2026).
 - **Upstream Open Issues:** 5 (`#446`, `#447`, `#448`, `#451`, `#457`) — all 5 have been resolved or regression-tested in `googletrans-curl` (`v4.0.3`–`v4.1.1`).
-- **Upstream Open PRs:** 6 (`#449`, `#450`, `#452`, `#453`, `#454`, `#455`) — `#449` and `#450` are resolved in `googletrans-curl`; `#452`, `#453`, `#454`, and `#455` are tracked for packaging hygiene in `4.1.2`.
-- **Upstream Branches:** 11 total — `feature/rpc` (`4.0.0-rc1` `batchexecute` endpoint) and `feature/enhance-use-of-direct-api` (`gtoken` error improvements) are documented for evaluation in `4.1.2` / `4.2.0`.
+- **Upstream Open PRs:** 6 (`#449`, `#450`, `#452`, `#453`, `#454`, `#455`) — `#449`, `#450`, `#452`, and `#454` are resolved in `googletrans-curl` (`v4.1.0`–`v4.1.2`); `#453` (`idna==3.10`) and `#455` (`h2==4.1.0`) remain compatibly pinned for Python `>=3.8` in `requirements.txt` and `uv.lock` pending post-`4.2.0` Python floor review.
+- **Upstream Branches:** 11 total — `feature/enhance-use-of-direct-api` (`gtoken` descriptive error) is implemented in `4.1.2`; `feature/rpc` (`4.0.0-rc1` `batchexecute` endpoint) is targeted for evaluation in `4.3.0`.
 - **Upstream Fork Ecosystem:** 740 network forks (`699` direct public forks: `531` never modified, `42` synced-only, `126` truly modified).
 
 ### Detailed Upstream & Ecosystem Research Reports

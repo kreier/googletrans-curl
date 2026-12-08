@@ -1,6 +1,6 @@
 [project]
 name = "googletrans-curl"
-version = "4.1.1"
+version = "4.1.2"
 description = "A drop-in replacement for googletrans using curl-cffi to prevent HTTP 429 rate limits"
 readme = "README.md"
 license = "MIT"

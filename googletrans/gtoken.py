@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, List
 
 import httpx
 
+from googletrans.constants import TranslationError
 from googletrans.utils import rshift
 
 
@@ -117,6 +118,17 @@ class TokenAcquirer:
             result = "{}.{}".format(n, value)
 
             self.tkk = result
+            return
+
+        status_code = getattr(r, "status_code", None)
+        raise TranslationError(
+            f"Failed to extract TKK token from {self.host}"
+            + (f" (HTTP {status_code})" if status_code is not None else "")
+            + ". Google Translate webapp pages may omit TKK tokens; use default "
+            "service_urls=['translate.googleapis.com'] to bypass token acquisition.",
+            status_code=status_code,
+            response=r,
+        )
 
     def _lazy(self, value: Any) -> Callable[[], Any]:
         """like lazy evaluation, this method returns a lambda function that
